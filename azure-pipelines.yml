@@ -2,7 +2,7 @@ trigger:
 - main
 
 pool:
-  name: Default
+  name: DESKTOP-48TSBRV
 
 variables:
   buildConfiguration: 'Release'
