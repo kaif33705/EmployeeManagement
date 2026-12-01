@@ -1,59 +1,79 @@
 trigger:
 - main
 
+# Use Microsoft-hosted Windows agent
 pool:
-  name: DESKTOP-48TSBRV
-
-variables:
-  buildConfiguration: 'Release'
+  vmImage: 'windows-latest'
 
 stages:
 
-# STAGE 1 - BUILD
+# =========================
+# STAGE 1: BUILD
+# =========================
 - stage: Build
-  displayName: 'Build Stage'
+  displayName: Build .NET 10 WebAPI
+
   jobs:
   - job: BuildJob
+    displayName: Build EmployeeAPI
+
     steps:
 
     - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
       inputs:
-        packageType: 'sdk'
+        packageType: sdk
         version: '10.x'
 
-    - script: dotnet restore EmployeeAPI/EmployeeAPI.csproj
-      displayName: 'Restore'
+    - script: dotnet restore
+      displayName: Restore NuGet Packages
 
-    - script: dotnet build EmployeeAPI/EmployeeAPI.csproj --configuration $(buildConfiguration) --no-restore
-      displayName: 'Build'
+    - script: dotnet build --configuration Release
+      displayName: Build Application
 
-    - script: dotnet publish EmployeeAPI/EmployeeAPI.csproj -c Release -o $(Build.ArtifactStagingDirectory)
-      displayName: 'Publish'
+    - script: dotnet publish --configuration Release -o "$(Build.ArtifactStagingDirectory)/publish"
+      displayName: Publish WebAPI
 
-    - task: PublishBuildArtifacts@1
+    - task: ArchiveFiles@2
+      displayName: Create Deployment ZIP
       inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-        ArtifactName: 'drop'
-        publishLocation: 'Container'
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+        includeRootFolder: false
+        archiveType: zip
+        archiveFile: '$(Build.ArtifactStagingDirectory)/EmployeeAPI.zip'
+        replaceExistingArchive: true
+
+    - task: PublishPipelineArtifact@1
+      displayName: Publish Build Artifact
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/EmployeeAPI.zip'
+        artifactName: 'drop'
 
 
-# STAGE 2 - DEPLOY
+# =========================
+# STAGE 2: DEPLOY
+# =========================
 - stage: Deploy
-  displayName: 'Deploy Stage'
+  displayName: Deploy to Azure App Service
+
+  dependsOn: Build
+
   jobs:
   - job: DeployJob
+    displayName: Deploy EmployeeAPI
+
     steps:
 
-    - task: DownloadBuildArtifacts@1
+    - task: DownloadPipelineArtifact@2
+      displayName: Download Build Artifact
       inputs:
-        buildType: 'current'
-        downloadType: 'single'
-        artifactName: 'drop'
-        downloadPath: '$(System.ArtifactsDirectory)'
+        artifact: drop
+        path: '$(Pipeline.Workspace)/drop'
 
     - task: AzureWebApp@1
+      displayName: Deploy EmployeeAPI to Azure
       inputs:
         azureSubscription: 'EmployeeManagementConnection'
         appType: 'webApp'
         appName: 'KaifWebApp'
-        package: '$(System.ArtifactsDirectory)/drop'
+        package: '$(Pipeline.Workspace)/drop/EmployeeAPI.zip'
