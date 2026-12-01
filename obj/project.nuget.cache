@@ -1,11 +1,24 @@
 {
   "version": 2,
-  "dgSpecHash": "fNjSsOeVCXw=",
+  "dgSpecHash": "/UcXDCiiGqs=",
   "success": true,
   "projectFilePath": "C:\\EmployeeManagement\\EmployeeAPI\\EmployeeAPI.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\MOHD KAIF\\.nuget\\packages\\microsoft.aspnetcore.openapi\\11.0.0\\microsoft.aspnetcore.openapi.11.0.0.nupkg.sha512",
-    "C:\\Users\\MOHD KAIF\\.nuget\\packages\\microsoft.openapi\\3.11.0\\microsoft.openapi.3.11.0.nupkg.sha512"
+    "C:\\Users\\MOHD KAIF\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.0\\microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
+    "C:\\Users\\MOHD KAIF\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "Package 'Microsoft.OpenApi' 2.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
+      "projectPath": "C:\\EmployeeManagement\\EmployeeAPI\\EmployeeAPI.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\EmployeeManagement\\EmployeeAPI\\EmployeeAPI.csproj",
+      "libraryId": "Microsoft.OpenApi",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }
